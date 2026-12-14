@@ -109,14 +109,14 @@ def classify(message, ai):
 def assess(service, area, consent):
     if not consent or service == "stop":
         return "paused", "No contact permission. No follow-up sent.", None
+    if service == "unrelated":
+        return "review", "Not an AC service request. Review manually.", None
     if area != "Dubai":
         return (
             "outside",
             "Outside the Dubai service area.",
             "We currently serve Dubai only. We can’t schedule this visit.",
         )
-    if service == "unrelated":
-        return "review", "Not an AC service request. Review manually.", None
     if service == "unclear":
         return (
             "clarify",

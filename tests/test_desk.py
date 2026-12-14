@@ -120,6 +120,10 @@ class DeskTest(TestCase):
     def test_no_automatic_reply_to_job_request(self):
         self.message = "Are you hiring AC technicians?"
         self.add()
+        self.add("Omar", area="Sharjah")
+        self.assertEqual(
+            [lead["stage"] for lead in self.data()["leads"]], ["review", "review"]
+        )
         self.assertFalse(self.data()["mail"])
         with self.assertRaises(Problem):
             self.book()
