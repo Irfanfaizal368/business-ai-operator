@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Coolline · Service desk</title>
+  <link rel="icon" href="/assets/mark.svg">
+  <link rel="stylesheet" href="/assets/style.css">
+  <script defer src="/assets/desk.js"></script>
+</head>
+<body>
+  <header><nav>
+    <div class="brand"><img src="/assets/mark.svg" alt="">Coolline</div>
+    <div class="tools"><a href="/docs" target="_blank" rel="noopener">API docs ↗</a><button id="reset">New desk</button></div>
+  </nav></header>
+  <main>
+    <div class="title">
+      <div><small>Dubai · AC services</small><h1>Service desk</h1></div>
+      <span id="mode">Connecting…</span>
+    </div>
+    <div id="notice" role="status">Use fictional inquiries only. No real customers will be contacted.</div>
+    <div class="layout">
+      <div>
+        <form id="intake">
+          <h2>New inquiry</h2>
+          <div class="inline">
+            <label>Prospect<select id="person"></select></label>
+            <label>Service area<select id="area"><option>Dubai</option><option>Sharjah</option><option>Ajman</option></select></label>
+          </div>
+          <label>Customer message<textarea id="message" rows="4" minlength="4" maxlength="400" required></textarea></label>
+          <label class="check"><input id="consent" type="checkbox" checked> Customer permits follow-up</label>
+          <label class="check"><input id="ai" type="checkbox"><span id="aiLabel">Classify with Groq</span></label>
+          <button id="add" class="primary" disabled>Qualify &amp; follow up →</button>
+          <p class="hint">Use samples only. With AI enabled, Groq receives the message text.</p>
+        </form>
+        <section class="queue"><div class="line"><h2>Prospects</h2><b id="count">0</b></div><div id="people"></div></section>
+      </div>
+      <div>
+        <section>
+          <div class="line"><h2>Technician calendar</h2><button id="refresh">Refresh</button></div>
+          <p id="day"></p><div id="slots"></div>
+        </section>
+        <section>
+          <small>Selected inquiry</small>
+          <div id="detail"><h2>Ready for the first inquiry</h2><p>Qualify Maya’s request, choose a time, then try the same time for Omar. Only one appointment can be confirmed.</p></div>
+          <div id="actions"></div>
+          <div id="emails"></div>
+        </section>
+      </div>
+    </div>
+    <footer>One technician per desk · Times in Dubai (UTC+4) · Test data only</footer>
+  </main>
+</body>
+</html>
