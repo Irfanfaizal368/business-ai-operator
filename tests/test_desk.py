@@ -102,6 +102,21 @@ class DeskTest(TestCase):
         with self.assertRaises(Problem):
             self.book()
 
+    def test_cancellations_not_new_repairs(self):
+        for form in (
+            "cancelling",
+            "canceling",
+            "canceled",
+            "cancelled",
+            "cancellation",
+        ):
+            self.space = uuid4().hex
+            self.message = f"AC repair visit: {form}"
+            self.add()
+            self.assertEqual(self.data()["leads"][0]["stage"], "clarify")
+            with self.assertRaises(Problem):
+                self.book()
+
     def test_no_automatic_reply_to_job_request(self):
         self.message = "Are you hiring AC technicians?"
         self.add()

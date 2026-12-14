@@ -39,7 +39,8 @@ def rules(message):
     ):
         return "unclear"
     if re.search(
-        r"\b(cancel|ignore|pretend|not looking|don['’]?t need|do not need)\b", text
+        r"\b(cancel(?:s|l?ed|l?ing|l?ations?)?|ignore|pretend|not looking|don['’]?t need|do not need)\b",
+        text,
     ):
         return "unclear"
     choices = {
