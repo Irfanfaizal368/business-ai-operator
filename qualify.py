@@ -25,6 +25,12 @@ OPT_OUT = re.compile(
     r"|^(?:please )?stop[.!?]*$"
 )
 
+DECLINED = re.compile(
+    r"\b(?:can(?:not|['’]?t| not)|won['’]?t|unable to|no longer (?:can|able to)) "
+    r"(?:make|attend|take|keep|use|accept|come|be there)\b"
+    r"|\b(?:decline|declining|reschedule|rescheduling|no longer need)\b"
+)
+
 
 def rules(message):
     text = " ".join(message.casefold().split())
@@ -38,10 +44,23 @@ def rules(message):
         r"\b(ac|a/c|air con(?:ditioner|ditioning)?|split unit|hvac)\b", text
     ):
         return "unclear"
+    if DECLINED.search(text) and re.search(
+        r"\b(slots?|appointments?|visits?|bookings?|time)\b", text
+    ):
+        return "unclear"
     if re.search(
-        r"\b(cancel(?:s|l?ed|l?ing|l?ations?(?![ -]slots?\b))?|ignore|pretend|not looking|don['’]?t need|do not need)\b",
+        r"\b(ignore|pretend|not looking|don['’]?t (?:need|want)|do not (?:need|want))\b",
         text,
     ):
+        return "unclear"
+    # Only an explicit request for an opening disambiguates "cancellation".
+    intent = re.sub(
+        r"\b(?:do you have|are there|can i (?:get|have|book|take)|looking for|need|want|please book)"
+        r" (?:an? |any |the )?cancell?ation[ -]slots?\b",
+        "opening",
+        text,
+    )
+    if re.search(r"\bcancel(?:s|l?ed|l?ing|l?ations?)?\b", intent):
         return "unclear"
     choices = {
         "repair": r"leak|not cooling|won['’]?t cool|warm air|hot air|noisy|broken|repair|drip|rattl",

@@ -126,6 +126,22 @@ class DeskTest(TestCase):
             qualify.rules("Cancel my AC repair cancellation slot"), "unclear"
         )
 
+    def test_declined_visit_not_bookable(self):
+        for message in (
+            "I can't make my AC repair cancellation slot",
+            "I can’t attend my AC repair appointment",
+            "I don't need a cancellation slot for AC repair",
+            "I am unable to keep my AC repair visit",
+        ):
+            with self.subTest(message=message):
+                self.space = uuid4().hex
+                self.message = message
+                self.add()
+                self.assertEqual(self.data()["leads"][0]["stage"], "clarify")
+                self.assertNotIn("available time", self.data()["mail"][0]["body"])
+                with self.assertRaises(Problem):
+                    self.book()
+
     def test_no_automatic_reply_to_job_request(self):
         self.message = "Are you hiring AC technicians?"
         self.add()
