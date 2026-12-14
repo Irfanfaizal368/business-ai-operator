@@ -207,6 +207,9 @@ class Desk:
         booking = self.reserve(space, person, slot)
         if booking["status"] == "confirmed":
             return
+        start = datetime.fromisoformat(booking["slot"])
+        if start <= now():
+            raise Problem("Held appointment has already started. Review manually.")
         if booking["connected"] != self.connected:
             raise Problem("Restore the original calendar mode to reconcile.", 503)
         if self.connected:
@@ -217,6 +220,8 @@ class Desk:
                     "Calendar not verified. Slot held; retry the same booking.", 503
                 ) from None
         with self.database(True) as db:
+            if start <= now():
+                raise Problem("Visit started during verification. Review manually.")
             if not db.execute(
                 "UPDATE bookings SET status='confirmed' WHERE uid=? AND status='pending'",
                 (booking["uid"],),
@@ -226,7 +231,7 @@ class Desk:
                 "UPDATE leads SET stage='booked' WHERE space=? AND person=?",
                 (space, person),
             )
-            when = datetime.fromisoformat(slot).strftime("%d %b %Y at %H:%M")
+            when = start.strftime("%d %b %Y at %H:%M")
             mid = self.enqueue(
                 db,
                 space,

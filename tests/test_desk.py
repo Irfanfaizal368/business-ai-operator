@@ -1,4 +1,5 @@
 from concurrent.futures import ThreadPoolExecutor
+from datetime import datetime
 from pathlib import Path
 from tempfile import TemporaryDirectory
 from unittest import TestCase
@@ -159,6 +160,19 @@ class DeskTest(TestCase):
         with self.assertRaises(Problem):
             self.desk.book(self.space, self.person, "2000-01-01T09:00:00+04:00")
         self.assertFalse(self.data()["bookings"])
+
+    @patch("providers.publish")
+    def test_retry_after_start_does_not_publish_or_confirm(self, publish):
+        self.add()
+        self.desk = Desk(self.path, True)
+        self.desk.reserve(self.space, self.person, self.slot)
+        with patch("desk.now", return_value=datetime.fromisoformat(self.slot)):
+            with self.assertRaisesRegex(Problem, "already started"):
+                self.book()
+        publish.assert_not_called()
+        with patch("providers.occupied", return_value=[]):
+            self.assertEqual(self.data()["bookings"][0]["status"], "pending")
+            self.assertEqual(len(self.data()["mail"]), 1)
 
     def test_spaces_have_separate_capacity(self):
         self.add()
