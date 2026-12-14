@@ -117,6 +117,15 @@ class DeskTest(TestCase):
             with self.assertRaises(Problem):
                 self.book()
 
+    def test_cancellation_slot_is_a_new_request(self):
+        self.message = "Do you have a cancellation slot for an AC repair?"
+        self.add()
+        self.book()
+        self.assertEqual(self.data()["leads"][0]["stage"], "booked")
+        self.assertEqual(
+            qualify.rules("Cancel my AC repair cancellation slot"), "unclear"
+        )
+
     def test_no_automatic_reply_to_job_request(self):
         self.message = "Are you hiring AC technicians?"
         self.add()
