@@ -132,9 +132,11 @@ function render() {
   const picker = el("person"), queue = el("people");
   const remaining = Object.keys(samples).filter(name => !state.leads.some(l => l.person === name));
   if ([...picker.options].map(o=>o.value).join() !== remaining.join()) {
+    const current = picker.value;
     picker.replaceChildren();
     remaining.forEach(name => add(picker,"option",name));
-    picker.onchange();
+    if (remaining.includes(current)) picker.value = current;
+    else picker.onchange();
   }
   el("add").disabled = !remaining.length;
   el("add").textContent = remaining.length ? "Qualify & follow up →" : "Desk full · Start a new desk";
@@ -160,7 +162,11 @@ function book(slot) {
   });
 }
 
-el("person").onchange = () => { el("message").value = samples[el("person").value] || ""; };
+el("person").onchange = () => {
+  el("message").value = samples[el("person").value] || "";
+  el("area").selectedIndex = 0;
+  el("consent").checked = el("consent").defaultChecked;
+};
 el("intake").onsubmit = event => {
   event.preventDefault();
   run(async () => {
