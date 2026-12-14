@@ -70,6 +70,30 @@ class DeskTest(TestCase):
         self.assertFalse(self.data()["mail"])
         infer.assert_not_called()
 
+    def test_fault_not_opt_out(self):
+        self.message = "My AC won’t stop dripping"
+        self.add()
+        self.assertEqual(self.data()["leads"][0]["stage"], "qualified")
+        self.book()
+
+    @patch("qualify.infer")
+    @patch.dict(os.environ, GROQ_API_KEY="unused")
+    def test_explicit_follow_up_refusal(self, infer):
+        for message in (
+            "Please don’t follow up about the AC repair",
+            "Do not follow-up",
+            "STOP!",
+            "Stop contacting me about AC repair",
+            "Stop sending me messages",
+            "no more emails",
+        ):
+            self.space = uuid4().hex
+            self.message = message
+            self.add(ai=True)
+            self.assertEqual(self.data()["leads"][0]["stage"], "paused", message)
+            self.assertFalse(self.data()["mail"])
+        infer.assert_not_called()
+
     def test_clarification_without_commitment(self):
         self.message = "How much?"
         self.add()
