@@ -205,17 +205,34 @@ class DeskTest(TestCase):
         self.assertFalse(self.data()["bookings"])
 
     @patch("providers.publish")
-    def test_retry_after_start_does_not_publish_or_confirm(self, publish):
+    @patch("providers.httpx.get", side_effect=httpx.ReadTimeout("offline"))
+    def test_retry_after_start_does_not_publish_or_confirm(self, get, publish):
         self.add()
         self.desk = Desk(self.path, True)
         self.desk.reserve(self.space, self.person, self.slot)
         with patch("desk.now", return_value=datetime.fromisoformat(self.slot)):
-            with self.assertRaisesRegex(Problem, "already started"):
+            with self.assertRaisesRegex(Problem, "not verified"):
                 self.book()
+        get.assert_called_once()
         publish.assert_not_called()
         with patch("providers.occupied", return_value=[]):
             self.assertEqual(self.data()["bookings"][0]["status"], "pending")
             self.assertEqual(len(self.data()["mail"]), 1)
+
+    @patch("providers.occupied", return_value=[])
+    @patch("providers.httpx.get")
+    @patch("providers.publish")
+    def test_started_remote_visit_is_reconciled_without_new_mail(self, publish, get, _):
+        self.add()
+        self.desk = Desk(self.path, True)
+        hold = self.desk.reserve(self.space, self.person, self.slot)
+        get.return_value.content = providers.calendar_file(hold)
+        with patch("desk.now", return_value=datetime.fromisoformat(self.slot)):
+            self.book()
+        publish.assert_not_called()
+        get.assert_called_once()
+        self.assertEqual(self.data()["bookings"][0]["status"], "confirmed")
+        self.assertEqual(len(self.data()["mail"]), 1)
 
     def test_spaces_have_separate_capacity(self):
         self.add()
@@ -287,15 +304,14 @@ class DeskTest(TestCase):
             providers.verify(event, b"not an event")
 
     @patch("providers.httpx.Client")
-    def test_if_none_match_prevents_overwrite(self, client):
+    @patch("providers.httpx.get")
+    def test_if_none_match_prevents_overwrite(self, get, client):
         self.add()
         self.book()
         event = self.data()["bookings"][0]
         cal = client.return_value.__enter__.return_value
         cal.put.return_value.status_code = 412
-        cal.get.return_value.content = providers.calendar_file(
-            {**event, "uid": "other"}
-        )
+        get.return_value.content = providers.calendar_file({**event, "uid": "other"})
         with self.assertRaises(providers.Unavailable):
             providers.publish(event)
         self.assertEqual(cal.put.call_args.kwargs["headers"]["If-None-Match"], "*")

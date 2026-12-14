@@ -77,6 +77,15 @@ def verify(booking, content):
         raise Unavailable() from error
 
 
+def reconcile(booking):
+    try:
+        event = httpx.get(resource(booking), timeout=4, trust_env=False)
+        event.raise_for_status()
+        verify(booking, event.content)
+    except httpx.HTTPError as error:
+        raise Unavailable() from error
+
+
 def publish(booking):
     url = resource(booking)
     try:
@@ -91,8 +100,6 @@ def publish(booking):
             )
             if result.status_code not in (201, 204, 412):
                 raise Unavailable()
-            event = client.get(url)
-            event.raise_for_status()
-            verify(booking, event.content)
     except httpx.HTTPError as error:
         raise Unavailable() from error
+    reconcile(booking)
