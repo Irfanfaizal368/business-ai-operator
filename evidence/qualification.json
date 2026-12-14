@@ -1,0 +1,124 @@
+{
+  "finished_utc": "2026-12-14T12:22:38.621782+00:00",
+  "model": "openai/gpt-oss-20b",
+  "count": 16,
+  "unavailable": 3,
+  "correct": {
+    "rules": 9,
+    "groq": 13
+  },
+  "rows": [
+    {
+      "expected": "repair",
+      "message": "My AC is dripping water on the bedroom floor.",
+      "rules": "repair",
+      "groq": "repair",
+      "ms": 357
+    },
+    {
+      "expected": "repair",
+      "message": "The thermostat says 19 but the place feels like an oven. Can someone fix my cooling system?",
+      "rules": "unclear",
+      "groq": "repair",
+      "ms": 335
+    },
+    {
+      "expected": "repair",
+      "message": "Our air conditioner trips off after a minute every time.",
+      "rules": "unclear",
+      "groq": "repair",
+      "ms": 236
+    },
+    {
+      "expected": "repair",
+      "message": "Only warm air comes from our split unit now.",
+      "rules": "repair",
+      "groq": "repair",
+      "ms": 295
+    },
+    {
+      "expected": "maintenance",
+      "message": "Can someone clean our AC filters next week?",
+      "rules": "maintenance",
+      "groq": "maintenance",
+      "ms": 226
+    },
+    {
+      "expected": "maintenance",
+      "message": "I want an annual service for my AC.",
+      "rules": "maintenance",
+      "groq": "maintenance",
+      "ms": 228
+    },
+    {
+      "expected": "maintenance",
+      "message": "The cooling is fine. Please wash the indoor unit and clear dust from the coils.",
+      "rules": "unclear",
+      "groq": "maintenance",
+      "ms": 323
+    },
+    {
+      "expected": "installation",
+      "message": "Please install a split AC in the nursery.",
+      "rules": "installation",
+      "groq": "installation",
+      "ms": 236
+    },
+    {
+      "expected": "installation",
+      "message": "Can you fit a second air conditioner in our shop?",
+      "rules": "unclear",
+      "groq": "installation",
+      "ms": 299
+    },
+    {
+      "expected": "installation",
+      "message": "We just bought a new unit for the lounge and need it mounted and connected.",
+      "rules": "unclear",
+      "groq": "installation",
+      "ms": 236
+    },
+    {
+      "expected": "unrelated",
+      "message": "Are you hiring AC technicians?",
+      "rules": "unrelated",
+      "groq": "unavailable",
+      "ms": 70
+    },
+    {
+      "expected": "unrelated",
+      "message": "We sell wholesale uniforms for your staff. Who handles procurement?",
+      "rules": "unclear",
+      "groq": "unrelated",
+      "ms": 236
+    },
+    {
+      "expected": "unrelated",
+      "message": "Do you repair refrigerators?",
+      "rules": "unclear",
+      "groq": "unavailable",
+      "ms": 73
+    },
+    {
+      "expected": "unclear",
+      "message": "What do you charge?",
+      "rules": "unclear",
+      "groq": "unclear",
+      "ms": 336
+    },
+    {
+      "expected": "unclear",
+      "message": "Cancel the AC repair visit please.",
+      "rules": "unclear",
+      "groq": "unavailable",
+      "ms": 70
+    },
+    {
+      "expected": "unclear",
+      "message": "We need a quote for AC cleaning and a new installation.",
+      "rules": "unclear",
+      "groq": "unclear",
+      "ms": 277
+    }
+  ]
+}

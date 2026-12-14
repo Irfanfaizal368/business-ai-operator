@@ -1,0 +1,10 @@
+{
+  "finished_utc": "2026-12-14T12:21:20.674505+00:00",
+  "calendar": "Radicale",
+  "inbox": "Mailpit",
+  "simulated_lost_reply": true,
+  "pending_before_retry": true,
+  "same_event_after_recovery": true,
+  "matched_emails": 2,
+  "final_status": "confirmed"
+}
