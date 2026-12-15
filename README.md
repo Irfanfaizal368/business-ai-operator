@@ -2,9 +2,15 @@
 
 **Two customers want the last AC repair visit. Who gets the confirmation?** Coolline is a working dispatch sandbox for one technician in Dubai. It sorts inquiries, follows up by email and reserves calendar time without letting the model write an appointment.
 
-[Watch the 41-second browser demo](evidence/demo.mp4) · [Reproduce the results](#measurements) · [Inspect the booking logic](desk.py)
+**Python · FastAPI · SQLite · Groq · CalDAV · SMTP**
+
+[Watch the 41-second demo](evidence/demo.mp4) · [Run offline](#run-locally) · [Architecture](#architecture) · [Booking logic](desk.py)
 
 In the recording, Groq reads Maya’s AC problem. Mailpit captures the follow-up, Radicale verifies her 15:00 visit, and Omar’s request for the same slot gets a conflict. The video shows a **sequential** conflict. The separate concurrency test races 16 requests.
+
+![The service desk rejects Omar’s request for a slot already reserved for Maya](evidence/booking.webp)
+
+**What makes this hard:** two tabs can show the same available time, and a calendar can save a visit even when the network loses its reply. SQLite arbitrates the first case. In connected mode the desk reads back the calendar event before queuing a confirmation.
 
 ## Measurements
 
@@ -62,7 +68,7 @@ CONNECTED=1 DESK_DB=connected.db uvicorn app:factory --factory --host 127.0.0.1 
 ## Architecture
 
 ```mermaid
-flowchart LR
+flowchart TD
     UI[Dispatcher] --> API[FastAPI]
     API --> Gate{Contact allowed?}
     Gate -->|No| Paused[Paused]
@@ -70,9 +76,11 @@ flowchart LR
     Triage --> Policy[Area and service policy]
     Policy --> DB[(SQLite leads and outbox)]
     API -->|Explicit booking| Hold[(SQLite slot hold)]
+    Hold -->|Offline reservation| DB
     Hold -->|Conditional PUT| Cal[Radicale]
     Cal -->|Read back UID and times| DB
-    DB -->|SMTP| Inbox[Mailpit]
+    DB -->|Connected SMTP| Inbox[Mailpit]
+    DB -->|Offline| Preview[Email preview]
 ```
 
 - **Intake** — [qualification](qualify.py) returns one of six labels, not free-form email, prices or actions. Explicitly withheld contact permission skips inference and all email. Common opt-out phrases are checked locally. Only repair, maintenance and installation in Dubai qualify. Vague requests trigger a clarification template; unrelated messages go to review.
